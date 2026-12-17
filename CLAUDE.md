@@ -323,6 +323,8 @@ WoWProgress uses this exact format in its DOM classlist. Guilds of WoW uses `img
 
 67. **Raider.IO moved to raiderio.com, and a missing host fails silently.** `raider.io` redirects there, so a content script matched only on the old host never loads and Scout reports "the page never answered". Both hosts (plus `www.raiderio.com`) are listed in `manifest.json`, `TRUSTED_HOSTS` and the popup's `SITE_PANEL_MAP`; the content script identifies pages by path and builds links from `location.origin`, never a host name. New URLs (listing default, profile links, character API) use raiderio.com.
 
+68. **The Raider.IO badge lives in the Guild cell.** The table's columns are `"", Class, Character, Guild, ILVL, Published`, so `.rt-td:first-child` is the 35px row number, not the name. `RIO_BADGE_CELL` picks the Guild cell (the only wide one) and the badge is positioned absolutely at its right edge so the virtualized rows keep their height.
+
 ## File Structure
 
 ```

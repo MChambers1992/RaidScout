@@ -122,28 +122,27 @@ function hideAds() {
     document.head.appendChild(style);
 }
 
-// The results table's cells (.rt-td) come with `overflow: hidden;
-// white-space: nowrap` from react-table, so a badge appended after the
-// character name gets hard-clipped at the cell edge once the row is full.
-// Shrinking the badge to fit the cell's typical free space and falling back
-// to `overflow: visible` (rather than growing the row — the table is
-// virtualized and relies on a fixed row height, so resizing rows would
-// misalign them) keeps the parse text fully readable without touching the
-// table's own layout.
+// The badge sits at the right edge of the Guild cell, the one column with room
+// to spare: the first column is a 35px row number and Character is 150px, so a
+// badge in either is clipped or runs under the class icons. Positioned
+// absolutely so it never adds a line — the table is virtualized on a fixed row
+// height, and growing a row would misalign it.
 const RIO_BADGE_CSS_ID = 'raidscout-rio-badge-styles';
+const RIO_BADGE_CELL = 3;   // "", Class, Character, Guild, ILVL, Published
 function ensureRioBadgeStyles() {
     if (document.getElementById(RIO_BADGE_CSS_ID)) return;
     const style = document.createElement('style');
     style.id = RIO_BADGE_CSS_ID;
     style.textContent = `
-        .rt-tr-group .rt-td:first-child {
-            overflow: visible !important;
+        .rt-tr-group .rt-td:nth-child(${RIO_BADGE_CELL + 1}) {
+            position: relative;
         }
-        .rt-tr-group .rs-badge {
-            font-size: 9px;
-            padding: 1px 4px;
-            gap: 2px;
-            margin-left: 4px;
+        .rt-tr-group .rt-td .rs-badge {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            margin: 0;
         }
     `;
     (document.head || document.documentElement).appendChild(style);
@@ -257,8 +256,8 @@ async function applyWclScoring() {
 
     // Show pending badges
     for (const group of groups) {
-        const nameCell = group.querySelector('.rt-td:first-child');
-        if (nameCell) setBadgeState(nameCell, 'pending', null, wclSettings);
+        const badgeCell = group.querySelectorAll('.rt-td')[RIO_BADGE_CELL];
+        if (badgeCell) setBadgeState(badgeCell, 'pending', null, wclSettings);
     }
 
     wclTotalCount  = document.querySelectorAll('.rt-tr-group').length;
@@ -269,7 +268,7 @@ async function applyWclScoring() {
     await runWithConcurrency(groups, async (group) => {
         group.dataset.wclScored = 'pending';
         const character = getRowCharacter(group);
-        const nameCell  = group.querySelector('.rt-td:first-child');
+        const badgeCell = group.querySelectorAll('.rt-td')[RIO_BADGE_CELL];
 
         if (!character) {
             group.dataset.wclScored = 'done';
@@ -285,7 +284,7 @@ async function applyWclScoring() {
         const badgeState = badgeStateForScore(score);
         const role       = effectiveRole(score, character.role);
 
-        if (nameCell) setBadgeState(nameCell, badgeState, score, wclSettings, role);
+        if (badgeCell) setBadgeState(badgeCell, badgeState, score, wclSettings, role);
 
         if (failsWclThresholds(score, wclSettings, role)) {
             group.dataset.wclHidden = 'true';
