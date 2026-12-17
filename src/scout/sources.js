@@ -34,7 +34,7 @@ export const DEFAULT_SOURCE_URLS = {
     // reached Scout as "no results rendered within 15s" and read like a markup
     // change or a sign-in wall. The recruitment filter and sort are what make it
     // a recruitment listing rather than a general character search.
-    raiderio:     'https://raider.io/search?type=character&recruitment.guild_raids.profile.published_at%5B0%5D%5Bgte%5D=1&sort%5Brecruitment.guild_raids.profile.published_at%5D=desc',
+    raiderio:     'https://raiderio.com/search?type=character&recruitment.guild_raids.profile.published_at%5B0%5D%5Bgte%5D=1&sort%5Brecruitment.guild_raids.profile.published_at%5D=desc',
     guildsofwow:  'https://guildsofwow.com/recruits',
 };
 

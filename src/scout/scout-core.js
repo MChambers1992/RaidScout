@@ -759,7 +759,7 @@ export function profileLinks(candidate) {
         ...candidate.links,
         warcraftlogs: `https://www.warcraftlogs.com/character/${region}/${realm}/${encodeURIComponent(name)}`,
         raiderio:     candidate.links.raiderio ||
-                      `https://raider.io/characters/${region}/${realm}/${encodeURIComponent(name)}`,
+                      `https://raiderio.com/characters/${region}/${realm}/${encodeURIComponent(name)}`,
     };
 }
 

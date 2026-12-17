@@ -20,6 +20,8 @@
     "https://www.wowprogress.com/*",
     "https://www.warcraftlogs.com/*",
     "https://raider.io/*",
+    "https://raiderio.com/*",
+    "https://www.raiderio.com/*",
     "https://guildsofwow.com/*",
     "https://www.guildsofwow.com/*"
   ],
@@ -55,7 +57,9 @@
     },
     {
       "matches": [
-        "https://raider.io/*"
+        "https://raider.io/*",
+        "https://raiderio.com/*",
+        "https://www.raiderio.com/*"
       ],
       "js": [
         "src/content/common.js",
