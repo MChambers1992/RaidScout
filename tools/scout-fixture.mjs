@@ -63,7 +63,7 @@ export function tabHarvest(sourceId) {
             mythicKills: sourceId === 'guildsofwow' ? c.kills : null,
             listed: listedTs(c),
             link: sourceId === 'raiderio'
-                ? `https://raider.io/characters/eu/${c.realm.toLowerCase().replace(/[' ]/g, '-')}/${c.name}`
+                ? `https://raiderio.com/characters/eu/${c.realm.toLowerCase().replace(/[' ]/g, '-')}/${c.name}`
                 : null,
         }));
 }

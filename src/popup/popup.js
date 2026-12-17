@@ -13,6 +13,7 @@ const SETTINGS_KEYS = [
 const SITE_PANEL_MAP = {
     'warcraftlogs.com': 'warcraftlogs',
     'wowprogress.com':  'wowprogress',
+    'raiderio.com':     'raiderio',
     'raider.io':        'raiderio',
     'guildsofwow.com':  'guildsofwow',
 };

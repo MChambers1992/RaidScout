@@ -321,6 +321,8 @@ WoWProgress uses this exact format in its DOM classlist. Guilds of WoW uses `img
 
 31. **The options page toggles a class, not an inline `display`.** `showCategory()` sets `.is-active` rather than `style.display = 'block'`, because the wide-viewport layout promotes the active category to a two-column grid through a media query and an inline `display` would override it. The container was also pinned at `width: 400px`, which is why a 51-setting page scrolled forever and the tab labels ellipsised.
 
+67. **Raider.IO moved to raiderio.com, and a missing host fails silently.** `raider.io` redirects there, so a content script matched only on the old host never loads and Scout reports "the page never answered". Both hosts (plus `www.raiderio.com`) are listed in `manifest.json`, `TRUSTED_HOSTS` and the popup's `SITE_PANEL_MAP`; the content script identifies pages by path and builds links from `location.origin`, never a host name. New URLs (listing default, profile links, character API) use raiderio.com.
+
 ## File Structure
 
 ```

@@ -227,6 +227,8 @@ const TRUSTED_HOSTS = [
     'www.wowprogress.com',
     'raider.io',
     'www.raider.io',
+    'raiderio.com',
+    'www.raiderio.com',
     WCL_HOST,
     'guildsofwow.com',
     'www.guildsofwow.com',

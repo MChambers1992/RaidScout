@@ -81,6 +81,25 @@ describe('Raider.IO → WarcraftLogs', () => {
     });
 });
 
+// The site moved to raiderio.com. A content script that is not matched there, or
+// that recognises its search page by the old host name, fails without an error.
+describe('Raider.IO domains', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+    const script = manifest.content_scripts.find(c => c.js.includes('src/content/raiderio.js'));
+
+    it.each(['raiderio.com', 'www.raiderio.com', 'raider.io'])('runs on %s', host => {
+        expect(script.matches).toContain(`https://${host}/*`);
+        expect(manifest.host_permissions).toContain(`https://${host}/*`);
+    });
+
+    it.each(['raiderio.com', 'raider.io'])('treats %s/search as the recruitment search', host => {
+        const { dom } = bootPage(`https://${host}/search?type=character` +
+            '&recruitment.guild_raids.profile.published_at%5B0%5D%5Bgte%5D=1' +
+            '&sort%5Brecruitment.guild_raids.profile.published_at%5D=desc');
+        expect(dom.window.eval('isSearchPage()')).toBe(true);
+    });
+});
+
 describe('Raider.IO ad hiding', () => {
     const adStyle = dom => [...dom.window.document.querySelectorAll('style')]
         .some(s => s.textContent.includes('.advertisement'));

@@ -1,4 +1,4 @@
-// raiderio.js — content script for raider.io
+// raiderio.js — content script for raiderio.com (and the old raider.io)
 
 // The character page a WarcraftLogs tab was last requested for. Raider.IO is a
 // single-page app: moving from one character to the next is a client-side
@@ -20,7 +20,8 @@ function isRaiderIoCharacterPage() {
 }
 
 function isSearchPage() {
-    return window.location.href.includes('raider.io/search') &&
+    // By path, not host: the site answers on raiderio.com and raider.io.
+    return window.location.pathname.startsWith('/search') &&
            window.location.href.includes('recruitment.guild_raids');
 }
 
@@ -379,7 +380,7 @@ registerHarvester('raiderio', '.rt-tr-group', function () {
                 playerClass: data?.playerClass ?? null,
                 ilvl:        data?.ilvl ?? null,
                 listed:      data?.listed ?? null,
-                link:        href ? new URL(href, 'https://raider.io').toString() : null,
+                link:        href ? new URL(href, window.location.origin).toString() : null,
             };
         })
         .filter(Boolean);

@@ -14,7 +14,7 @@
 //
 // Raider.IO is the right source for it: the endpoint is public, unauthenticated,
 // covers every region, and is the canonical home of the M+ score in the first
-// place. host_permissions already includes raider.io, so these requests are not
+// place. host_permissions already includes raiderio.com, so these requests are not
 // subject to CORS.
 //
 // Free of `chrome` and `document`, and `fetch` is injectable, so the parsing here
@@ -22,7 +22,7 @@
 
 import { normalizeClassKey, roleFromClass } from './scout-core.js';
 
-const RAIDERIO_PROFILE_URL = 'https://raider.io/api/v1/characters/profile';
+const RAIDERIO_PROFILE_URL = 'https://raiderio.com/api/v1/characters/profile';
 
 // `gear` is by far the heaviest field (the full equipped item list), but it is
 // also the only fresh item level available — a listing's ilvl is a snapshot from

@@ -37,7 +37,7 @@ const candidate = (over = {}) => ({
 describe('buildProfileUrl', () => {
     it('sends the identity Scout already normalised', () => {
         const url = new URL(buildProfileUrl({ region: 'EU', realm: 'tarren-mill', name: 'Thrall' }));
-        expect(url.origin + url.pathname).toBe('https://raider.io/api/v1/characters/profile');
+        expect(url.origin + url.pathname).toBe('https://raiderio.com/api/v1/characters/profile');
         expect(url.searchParams.get('region')).toBe('eu');
         expect(url.searchParams.get('realm')).toBe('tarren-mill');
         expect(url.searchParams.get('name')).toBe('Thrall');

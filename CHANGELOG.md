@@ -24,6 +24,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - **Class filters show class icons** — Scout's filter panel and every class picker in Full Settings show Blizzard's class icon on each chip, ringed in the class colour once chosen.
 
 ### Fixed
+- **Raider.IO works again after its move to raiderio.com** — The site now redirects to `raiderio.com`, where RaidScout wasn't running: Scout reported "The page never answered", and browsing the site got no filtering, parse badges or automatic WarcraftLogs tab. Both domains are now supported.
 - **Scout showed skipped candidates as still loading** — When WarcraftLogs rate-limited a run, scoring stopped but the candidates it skipped kept their loading placeholder indefinitely. They now read *Not scored*.
 - **A WarcraftLogs tab you opened yourself could be closed** — The below-threshold check runs on every WarcraftLogs character page, and the extension closed whichever tab reported, plus every WoWProgress tab showing that character. It now closes only tabs RaidScout opened, and only while they still show the character they were opened for.
 - **Duplicate WarcraftLogs tabs from one WoWProgress visit** — WoWProgress's Cloudflare check reloads the page once it passes, and each load opened a tab; so did a refresh. One visit now opens one tab (repeats for the same character from the same tab within 30 seconds are ignored).
