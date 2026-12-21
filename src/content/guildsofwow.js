@@ -119,30 +119,41 @@ function getCardCharacter(card) {
 
 // ─── Standard filter ──────────────────────────────────────────────────────────
 
+// Returns true when a card passes the standard (non-WCL) filters. Kept separate
+// from the DOM write so the WCL pass can use the same answer directly rather
+// than trusting `style.display`, which the page itself can reset.
+function cardPassesStandardFilter(card, minIlvl, minMythicKills, minMythicPlusScore, selectedClasses, selectedRoles, maxListedDays, maxMythicKills) {
+    if (card.dataset.wclHidden === 'true') return false;
+
+    const ilvl        = getCardIlvl(card);
+    const mythicKills = getCardMythicKills(card);
+    const mplusScore  = getCardMythicPlusScore(card);
+    const playerClass = getCardClass(card);
+    const role        = getCardRole(card);
+
+    return (minIlvl          === 0 || ilvl        === null || ilvl        >= minIlvl) &&
+        (minMythicKills   === 0 || mythicKills  === null || mythicKills >= minMythicKills) &&
+        (maxMythicKills   === 0 || mythicKills  === null || mythicKills <= maxMythicKills) &&
+        (minMythicPlusScore === 0 || mplusScore  === null || mplusScore  >= minMythicPlusScore) &&
+        (selectedClasses.length === 0 || playerClass === null || selectedClasses.includes(playerClass)) &&
+        (selectedRoles.length   === 0 || role        === null || selectedRoles.includes(role)) &&
+        isListedWithin(parseListedDate(readListedDate(card)), maxListedDays);
+}
+
+// Applies the standard filter to every card and returns the cards that passed.
+// Only writes `style.display` when the value actually changes, so the attribute
+// observer doesn't loop on its own writes.
 function filterCards(minIlvl, minMythicKills, minMythicPlusScore, selectedClasses, selectedRoles, maxListedDays = 0, maxMythicKills = 0) {
     assertSelector('#recruits-list', document, 'GoW recruits-list');
 
+    const passing = [];
     for (const card of document.querySelectorAll('#recruits-list .card')) {
-        // Keep WCL-hidden cards hidden through standard re-filters
-        if (card.dataset.wclHidden === 'true') { card.style.display = 'none'; continue; }
-
-        const ilvl        = getCardIlvl(card);
-        const mythicKills = getCardMythicKills(card);
-        const mplusScore  = getCardMythicPlusScore(card);
-        const playerClass = getCardClass(card);
-        const role        = getCardRole(card);
-
-        const visible =
-            (minIlvl          === 0 || ilvl        === null || ilvl        >= minIlvl) &&
-            (minMythicKills   === 0 || mythicKills  === null || mythicKills >= minMythicKills) &&
-            (maxMythicKills   === 0 || mythicKills  === null || mythicKills <= maxMythicKills) &&
-            (minMythicPlusScore === 0 || mplusScore  === null || mplusScore  >= minMythicPlusScore) &&
-            (selectedClasses.length === 0 || playerClass === null || selectedClasses.includes(playerClass)) &&
-            (selectedRoles.length   === 0 || role        === null || selectedRoles.includes(role)) &&
-            isListedWithin(parseListedDate(readListedDate(card)), maxListedDays);
-
-        card.style.display = visible ? '' : 'none';
+        const visible = cardPassesStandardFilter(card, minIlvl, minMythicKills, minMythicPlusScore, selectedClasses, selectedRoles, maxListedDays, maxMythicKills);
+        const wantDisplay = visible ? '' : 'none';
+        if (card.style.display !== wantDisplay) card.style.display = wantDisplay;
+        if (visible) passing.push(card);
     }
+    return passing;
 }
 
 // ─── WCL scoring ──────────────────────────────────────────────────────────────
@@ -151,10 +162,12 @@ let gowWclThresholds  = { minBest: 0, minMedian: 0 };
 let gowHiddenCount    = 0;
 let gowSummaryAnchor  = null;
 
-async function applyWclScoring(wclSettings) {
+// `passingCards` is the set that passed the standard filter. WCL lookups are only
+// made for those cards, so players already excluded by ilvl / kills / M+ / class /
+// role / listing age never cost an API request.
+async function applyWclScoring(wclSettings, passingCards) {
     gowWclThresholds = wclSettings;
-    const cards = Array.from(document.querySelectorAll('#recruits-list .card'))
-        .filter(card => card.style.display !== 'none' && !card.dataset.wclScored);
+    const cards = passingCards.filter(card => card.isConnected && !card.dataset.wclScored && card.dataset.wclHidden !== 'true');
 
     if (cards.length === 0) return;
 
@@ -227,7 +240,7 @@ function loadSettingsAndFilter() {
         ['gowMinIlvl', 'gowMinMythicKills', 'gowMaxMythicKills', 'gowMinMythicPlusScore', 'gowSelectedClasses', 'gowSelectedRoles',
          'gowMaxListedDays', 'gowWclEnabled', ...SHARED_WCL_KEYS],
         function(options) {
-            filterCards(
+            const passing = filterCards(
                 parseFloat(options.gowMinIlvl)          || 0,
                 parseInt(options.gowMinMythicKills)      || 0,
                 parseInt(options.gowMinMythicPlusScore)  || 0,
@@ -237,7 +250,7 @@ function loadSettingsAndFilter() {
                 parseInt(options.gowMaxMythicKills)      || 0
             );
             if (options.gowWclEnabled) {
-                applyWclScoring({ ...buildWclSettings(options), sort: wclSortEnabled(options) });
+                applyWclScoring({ ...buildWclSettings(options), sort: wclSortEnabled(options) }, passing);
             }
         }
     );
@@ -260,11 +273,17 @@ function observeRecruitsContainer() {
 
     if (gowObserver) gowObserver.disconnect();
     observedContainer = container;
-    gowObserver = new MutationObserver(() => {
+    const rerun = () => {
         clearTimeout(filterTimer);
         filterTimer = setTimeout(loadSettingsAndFilter, 300);
-    });
+    };
+    gowObserver = new MutationObserver(rerun);
     gowObserver.observe(container, { childList: true });
+    // GoW can reset a card's inline style (e.g. on its own re-render or sort)
+    // without adding or removing nodes, which would silently un-hide filtered
+    // cards. Watch style changes too; filterCards only writes on a real change,
+    // so this settles instead of looping.
+    gowObserver.observe(container, { attributes: true, subtree: true, attributeFilter: ['style'] });
     loadSettingsAndFilter();
 }
 

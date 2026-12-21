@@ -37,6 +37,12 @@ Versioning: [Semantic Versioning](https://semver.org/).
 - **Docs claimed parse checks work without API credentials** — They do not: both the pre-flight check and the check on the WarcraftLogs page read parses through the API, so without credentials every tab stays open. The settings hint and troubleshooting now say so.
 - **Pre-flight scouting could close the wrong WoWProgress tab** — When a candidate was rejected, the WoWProgress tab they were opened from was closed by tab id once the API answered. That answer is asynchronous (a token exchange plus a GraphQL call), so a user who clicked a name on the gearscore listing and pressed Back, or moved on to the next candidate, before it arrived lost that tab — listing and all. The tab is now re-read at close time and only closed if it still shows the rejected character.
 
+## [1.6.0] — 2026-12-21
+
+### Fixed
+- **Guilds of WoW filters stay applied** — The standard filters (ilvl, mythic kills, M+, class, role, listing age) were only re-run when cards were added, so a card whose inline style the page reset came back unfiltered. The filter now also re-runs on style changes and only writes when a card's visibility actually changes.
+- **WarcraftLogs lookups only for players who pass the standard filters** — Parse thresholds were applied to every visible card, which could spend API requests on players the ilvl, kills or other filters had already excluded. Lookups now run only for cards that pass the standard filters, using the same decision rather than the page's display state.
+
 ## [1.5.0] — 2026-09-09
 
 ### Added
