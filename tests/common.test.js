@@ -548,6 +548,12 @@ describe('readListedDate', () => {
         expect(readListedDate(el('<time datetime="2026-09-01">Sep 1</time>'))).toBe('2026-09-01');
     });
 
+    it('reads a datetime attribute off any element, not just <time>', () => {
+        // Guilds of WoW's redesigned cards print this via a custom element.
+        expect(readListedDate(el('<nhea-duration datetime="2026-12-19T09:22:04Z">2 days ago</nhea-duration>')))
+            .toBe('2026-12-19T09:22:04Z');
+    });
+
     it('accepts a leaf that reads entirely as a relative date', () => {
         expect(readListedDate(el('<p>Remnant 2020</p><span>3 days ago</span>'))).toBe('3 days ago');
     });

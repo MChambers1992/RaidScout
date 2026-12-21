@@ -465,7 +465,9 @@ const RELATIVE_DATE_TEXT = /^(?:about |over |almost )?(?:\d+|an?|one)\s*[a-z]+\s
 
 function readListedDate(root, { cellText = false } = {}) {
     if (!root) return null;
-    const time = root.matches?.('time[datetime]') ? root : root.querySelector('time[datetime]');
+    // Not just <time datetime>: GoW's redesigned cards print this via a
+    // custom <nhea-duration datetime="…"> element instead.
+    const time = root.matches?.('[datetime]') ? root : root.querySelector('[datetime]');
     if (time) return time.getAttribute('datetime');
     const ts = root.matches?.('[data-ts]') ? root : root.querySelector('[data-ts]');
     if (ts) return ts.getAttribute('data-ts');

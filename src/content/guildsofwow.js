@@ -5,7 +5,39 @@ function getCardClass(card) {
     return normalizeClassName(classIcon?.alt ?? null);
 }
 
+// ─── Stat row lookup ────────────────────────────────────────────────────────
+// GoW's recruit cards moved their stats (iLvL / Raid / M+ / PvP) out of
+// <fieldset><legend> pairs into `.roster-summary-stat` blocks, each labelled
+// by `.roster-summary-stat-label` rather than a <legend>. The old
+// fieldset/legend lookup still runs first — cheap, and kept in case a
+// template still uses it somewhere — before falling back to the new markup,
+// so this survives GoW reverting either layout on a given page.
+function findStatFieldset(card, legendText) {
+    for (const fieldset of card.querySelectorAll('fieldset')) {
+        if (fieldset.querySelector('legend')?.textContent.includes(legendText)) return fieldset;
+    }
+    return null;
+}
+
+function findRosterStat(card, labelText) {
+    for (const stat of card.querySelectorAll('.roster-summary-stat')) {
+        const label = stat.querySelector('.roster-summary-stat-label')?.textContent.trim().toLowerCase();
+        if (label === labelText.toLowerCase()) return stat;
+    }
+    return null;
+}
+
 function getCardRole(card) {
+    // Current markup: a role icon with an aria-label ("Damage" / "Healer" /
+    // "Tank") inside the class badge, no longer a raider-role-N icon URL.
+    const roleLabel = card.querySelector('.public-recruit-class nhea-icon[aria-label]')?.getAttribute('aria-label');
+    if (roleLabel) {
+        const normalized = roleLabel.trim().toLowerCase();
+        if (normalized === 'tank')   return 'tank';
+        if (normalized === 'healer') return 'healer';
+        if (normalized === 'damage') return 'dps';
+    }
+    // Legacy fallback: the old dedicated role-icon image.
     const roleIcon = card.querySelector('img.role-icon[src]');
     if (!roleIcon) return null;
     const match = roleIcon.src.match(/raider-role-(\d+)/);
@@ -14,42 +46,41 @@ function getCardRole(card) {
 }
 
 function getCardIlvl(card) {
-    for (const fieldset of card.querySelectorAll('fieldset')) {
-        if (fieldset.querySelector('legend')?.textContent.includes('Item Level')) {
-            const text = fieldset.querySelector('.main-stat')?.textContent.trim() ?? '';
-            const val = parseFloat(text.split('/')[0]);
-            return isNaN(val) ? null : val;
-        }
+    const fieldset = findStatFieldset(card, 'Item Level');
+    if (fieldset) {
+        const text = fieldset.querySelector('.main-stat')?.textContent.trim() ?? '';
+        const val = parseFloat(text.split('/')[0]);
+        return isNaN(val) ? null : val;
     }
-    return null;
+    const stat = findRosterStat(card, 'ilvl');
+    if (!stat) return null;
+    const text = stat.querySelector('.main-stat')?.textContent.trim() ?? '';
+    const val = parseFloat(text.split('/')[0]);
+    return isNaN(val) ? null : val;
 }
 
 function getCardMythicKills(card) {
-    for (const fieldset of card.querySelectorAll('fieldset')) {
-        if (fieldset.querySelector('legend')?.textContent.includes('Raid Progress')) {
-            const text = fieldset.querySelector('.main-stat span')?.textContent.trim() ?? '';
-            const mythic = text.match(/^(\d+)\/\d+\s*M/);
-            if (mythic) return parseInt(mythic[1]);
-            // GoW shows only the highest difficulty reached (e.g. "7/9 H").
-            // Any progress that isn't Mythic means zero Mythic kills — not
-            // "unknown" — so a min-Mythic-kills filter excludes Heroic-only
-            // raiders instead of letting them pass on a null.
-            if (/^\d+\/\d+/.test(text)) return 0;
-            return null;
-        }
-    }
+    const fieldset = findStatFieldset(card, 'Raid Progress');
+    const stat = fieldset || findRosterStat(card, 'raid');
+    if (!stat) return null;
+    const text = stat.querySelector('.main-stat span')?.textContent.trim() ?? '';
+    const mythic = text.match(/^(\d+)\/\d+\s*M/);
+    if (mythic) return parseInt(mythic[1]);
+    // GoW shows only the highest difficulty reached (e.g. "7/9 H").
+    // Any progress that isn't Mythic means zero Mythic kills — not
+    // "unknown" — so a min-Mythic-kills filter excludes Heroic-only
+    // raiders instead of letting them pass on a null.
+    if (/^\d+\/\d+/.test(text)) return 0;
     return null;
 }
 
 function getCardMythicPlusScore(card) {
-    for (const fieldset of card.querySelectorAll('fieldset')) {
-        if (fieldset.querySelector('legend')?.textContent.includes('M+')) {
-            const text = fieldset.querySelector('.main-stat span')?.textContent.trim() ?? '';
-            const val = parseInt(text);
-            return isNaN(val) ? null : val;
-        }
-    }
-    return null;
+    const fieldset = findStatFieldset(card, 'M+');
+    const stat = fieldset || findRosterStat(card, 'm+');
+    if (!stat) return null;
+    const text = stat.querySelector('.main-stat span')?.textContent.trim() ?? '';
+    const val = parseInt(text);
+    return isNaN(val) ? null : val;
 }
 
 function getCardCharacter(card) {
