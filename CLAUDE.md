@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **RaidScout** is a Chrome extension designed to streamline World of Warcraft guild recruitment. It extends functionality across multiple recruitment-related websites: WarcraftLogs, WoWProgress, Raider.IO, and Guilds of WoW.
 
 **Author:** Michael Chambers  
-**Current Version:** 1.4.0  
+**Current Version:** 1.6.0  
 **Type:** Chrome Extension (Manifest V3)
 
 ## Tech Stack
